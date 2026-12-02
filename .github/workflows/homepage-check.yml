@@ -26,8 +26,9 @@ jobs:
       - name: Configure job-local pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: '9.15.4'
           run_install: false
+          dest: 'D:/actions-runner/_cache/pnpm-tool'
+          package_json_file: yjgmall-web/package.json
       - name: Check existing runtime
         run: |
           node --version
