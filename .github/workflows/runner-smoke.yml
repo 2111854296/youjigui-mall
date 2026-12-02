@@ -13,12 +13,11 @@ jobs:
     timeout-minutes: 2
     steps:
       - name: Verify runner identity and execution
-        shell: powershell
+        shell: cmd
         run: |
-          $ErrorActionPreference = 'Stop'
-          if ($env:RUNNER_NAME -ne 'yjgmall-local') { throw 'Unexpected runner name' }
-          if ($env:RUNNER_OS -ne 'Windows') { throw 'Unexpected runner OS' }
-          Write-Output 'Mall runner smoke test passed.'
-          Write-Output "Runner: $env:RUNNER_NAME"
-          Write-Output "OS: $env:RUNNER_OS"
-          Write-Output "Commit: $env:GITHUB_SHA"
+          if not "%RUNNER_NAME%"=="yjgmall-local" exit /b 1
+          if not "%RUNNER_OS%"=="Windows" exit /b 1
+          echo Mall runner smoke test passed.
+          echo Runner: %RUNNER_NAME%
+          echo OS: %RUNNER_OS%
+          echo Commit: %GITHUB_SHA%
