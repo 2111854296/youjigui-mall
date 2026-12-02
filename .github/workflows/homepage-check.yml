@@ -1,0 +1,37 @@
+name: Homepage build check
+on:
+  push:
+    branches: [design/industrial-blue-refresh]
+    paths:
+      - 'yjgmall-web/**'
+      - '.github/workflows/homepage-check.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == '2111854296/youjigui-mall' && github.ref == 'refs/heads/design/industrial-blue-refresh'
+    runs-on: [self-hosted, Windows, X64, yjgmall-local]
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check existing runtime
+        run: |
+          node --version
+          if errorlevel 1 exit /b 1
+          call pnpm --version
+          if errorlevel 1 exit /b 1
+      - name: Install locked frontend dependencies
+        working-directory: yjgmall-web
+        run: |
+          call pnpm install --frozen-lockfile
+          if errorlevel 1 exit /b 1
+      - name: Build Nuxt
+        working-directory: yjgmall-web
+        run: |
+          call pnpm run build
+          if errorlevel 1 exit /b 1
