@@ -1,0 +1,24 @@
+name: Mall runner smoke test
+on:
+  push:
+    branches:
+      - design/industrial-blue-refresh
+    paths:
+      - '.github/workflows/runner-smoke.yml'
+permissions: {}
+jobs:
+  runner-smoke:
+    if: github.event_name == 'push' && github.repository == '2111854296/youjigui-mall' && github.ref == 'refs/heads/design/industrial-blue-refresh'
+    runs-on: [self-hosted, Windows, X64, yjgmall-local]
+    timeout-minutes: 2
+    steps:
+      - name: Verify runner identity and execution
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_NAME -ne 'yjgmall-local') { throw 'Unexpected runner name' }
+          if ($env:RUNNER_OS -ne 'Windows') { throw 'Unexpected runner OS' }
+          Write-Output 'Mall runner smoke test passed.'
+          Write-Output "Runner: $env:RUNNER_NAME"
+          Write-Output "OS: $env:RUNNER_OS"
+          Write-Output "Commit: $env:GITHUB_SHA"
