@@ -45,7 +45,7 @@ jobs:
           if errorlevel 1 exit /b 1
           call pnpm --version
           if errorlevel 1 exit /b 1
-      - name: Install locked frontend dependencies
+      - name: Install frontend dependencies in test workspace
         working-directory: yjgmall-web
         run: |
           call pnpm install --no-frozen-lockfile --store-dir D:\actions-runner\_cache\pnpm
@@ -55,3 +55,26 @@ jobs:
         run: |
           call pnpm run build
           if errorlevel 1 exit /b 1
+      - name: Install isolated browser test tool
+        run: |
+          call npm install --prefix D:\actions-runner\_cache\homepage-browser --no-audit --no-fund --save-exact playwright@1.56.1
+          if errorlevel 1 exit /b 1
+          set PLAYWRIGHT_BROWSERS_PATH=D:\actions-runner\_cache\homepage-browsers
+          node D:\actions-runner\_cache\homepage-browser\node_modules\playwright\cli.js install chromium
+          if errorlevel 1 exit /b 1
+      - name: Test homepage in local browser
+        working-directory: yjgmall-web
+        env:
+          MALL_TEST_TOOLS: 'D:/actions-runner/_cache/homepage-browser'
+          PLAYWRIGHT_BROWSERS_PATH: 'D:/actions-runner/_cache/homepage-browsers'
+        run: |
+          node scripts/homepage-visual-smoke.mjs
+          if errorlevel 1 exit /b 1
+      - name: Upload synthetic fixture screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homepage-visual-smoke
+          path: yjgmall-web/homepage-test-output/
+          retention-days: 3
+          if-no-files-found: warn

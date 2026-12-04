@@ -1,0 +1,3 @@
+# Homepage phase 1 visual test
+
+Nuxt build passed on Windows runner (run 47250205511, commit 355729b8160e061dfe09f1cef3f3a2a536438ea6). The next workflow runs a short-lived loopback-only Nuxt server on port 3100, with an independent synthetic API, and verifies 8 floors, categories, banner, portal ads, promotion links, dark navigation, overflow and browser exceptions at desktop/tablet/mobile sizes. Screenshots use only synthetic data and public repo assets. No production database or actual local business records. Preview is stopped when test completes; this is not a persistent user preview. Original final design reference remains missing; no claim of visual equivalence.
