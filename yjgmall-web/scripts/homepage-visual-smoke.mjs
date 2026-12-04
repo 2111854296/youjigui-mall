@@ -75,7 +75,7 @@ try {
       return ['127.0.0.1','localhost'].includes(u.hostname)||['data:','blob:'].includes(u.protocol)?route.continue():route.abort()
     })
     page.on('pageerror',e=>errors.push(name+': '+e.message))
-    await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
+    await page.goto(url+'/?pc=1',{waitUntil:'domcontentloaded',timeout:60000})
     await page.locator('.mat-row').first().waitFor({timeout:30000})
     await page.evaluate(()=>document.fonts.ready)
     const counts=await page.evaluate(()=>({
@@ -85,12 +85,20 @@ try {
       portalAds:document.querySelectorAll('.cat-detail .prod-card').length,
       promotionLinks:document.querySelectorAll('.mat-side a[href="/ads"]').length,
       navColor:getComputedStyle(document.querySelector('.menu-bar')).backgroundColor,
-      overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)
+      overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),
+      overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2&&getComputedStyle(e).position!=='absolute'&&!e.closest('.mat-viewport,.cat-side,.cat-flyout')}).slice(0,15).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,100),right:Math.round(e.getBoundingClientRect().right)}))
     }))
     await page.screenshot({path:join(output,name+'.png'),fullPage:true,animations:'disabled',timeout:60000})
     report.push({name,width,height,...counts})
     await page.close()
   }
+  const mobilePage=await browser.newPage({viewport:{width:390,height:844}})
+  await mobilePage.route('**/*',route=>{const u=new URL(route.request().url());return ['127.0.0.1','localhost'].includes(u.hostname)||['data:','blob:'].includes(u.protocol)?route.continue():route.abort()})
+  await mobilePage.goto(url+'/?mobile=1',{waitUntil:'domcontentloaded'})
+  await mobilePage.waitForURL('**/h5/**',{timeout:30000})
+  await mobilePage.screenshot({path:join(output,'h5-route.png'),fullPage:true})
+  console.log('Existing H5 redirect preserved: '+mobilePage.url())
+  await mobilePage.close()
   for(const r of report){
     assert.equal(r.floors,8,r.name+' must retain 8 floors')
     assert.equal(r.categoryButtons,8,r.name+' must retain 8 categories')

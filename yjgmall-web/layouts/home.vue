@@ -90,4 +90,28 @@
   .home-shell :deep(.portal-home .sec-head h2) { font-size: 20px; }
   .home-shell :deep(.portal-home .mat-list) { gap: 12px; }
 }
+@media (max-width: 1024px) {
+  .home-shell :deep(.head-main .container) { flex-wrap: wrap; gap: 12px; }
+  .home-shell :deep(.head-main .h-search) { order: 3; flex-basis: 100%; max-width: 100%; min-width: 0; }
+  .home-shell :deep(.head-main .h-actions) { margin-left: auto; }
+  .home-shell :deep(.menu-bar .container) { gap: 12px; }
+  .home-shell :deep(.menu-bar .menu) { gap: 14px; flex-wrap: wrap; min-width: 0; }
+  .home-shell :deep(.portal-home .portal) { grid-template-columns: minmax(0,220px) minmax(0,1fr); }
+  .home-shell :deep(.portal-home .mat-row) { grid-template-columns: minmax(0,170px) minmax(0,1fr); }
+  .home-shell :deep(.portal-home .quote-top),
+  .home-shell :deep(.portal-home .quote-mid),
+  .home-shell :deep(.portal-home .news-grid),
+  .home-shell :deep(.portal-home .supply-grid) { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 900px) {
+  .home-shell :deep(.topbar .tb-r) { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .home-shell :deep(.menu-bar .menu) { display: none; }
+  .home-shell :deep(.menu-bar .hamburger) { display: block; }
+  .home-shell :deep(.portal-home .mat-row) { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 760px) {
+  .home-shell :deep(.portal-home .portal) { grid-template-columns: minmax(0,1fr); }
+  .home-shell :deep(.portal-home .side-col > *) { min-width: 0; flex-basis: 100%; }
+  .home-shell :deep(.head-main .h-actions) { margin-left: 0; }
+}
 </style>
