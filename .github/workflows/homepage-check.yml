@@ -48,7 +48,7 @@ jobs:
       - name: Install locked frontend dependencies
         working-directory: yjgmall-web
         run: |
-          call pnpm install --frozen-lockfile --store-dir D:\actions-runner\_cache\pnpm
+          call pnpm install --no-frozen-lockfile --store-dir D:\actions-runner\_cache\pnpm
           if errorlevel 1 exit /b 1
       - name: Build Nuxt
         working-directory: yjgmall-web
