@@ -1,6 +1,6 @@
 // Isolated visual smoke test: no live API, no production data.
 import { createServer } from 'node:http'
-import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, writeFile, rm } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -52,6 +52,9 @@ const report=[]
 const errors=[]
 const output=join(process.cwd(),'homepage-test-output')
 await mkdir(output,{recursive:true})
+for (const name of ['desktop.png','tablet.png','mobile.png','h5-route.png','report.json']) {
+  await rm(join(output,name),{force:true})
+}
 try {
   // Refuse to use an existing process or kill another application's port.
   const probe=createServer()
@@ -107,6 +110,14 @@ try {
     assert.equal(r.promotionLinks,8,r.name+' floor promotion entry missing')
     assert.equal(r.navColor,'rgb(16, 46, 80)',r.name+' homepage nav color not applied')
     assert(r.overflow<=2,r.name+' page horizontal overflow '+r.overflow)
+  }
+  for (const name of ['desktop','tablet','mobile','h5-route']) {
+    const png = await readFile(join(output,name+'.png'))
+    assert(png.length > 33, name+' screenshot is empty or truncated')
+    assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a',name+' invalid PNG signature')
+    assert.equal(png.toString('ascii',12,16),'IHDR',name+' missing PNG header')
+    assert(png.readUInt32BE(16)>0 && png.readUInt32BE(20)>0,name+' invalid dimensions')
+    assert.equal(png.subarray(-12).toString('hex'),'0000000049454e44ae426082',name+' missing PNG end marker')
   }
   assert.equal(errors.length,0,errors.join('\n'))
   console.log('Homepage browser checks passed; isolated fixture only.')
