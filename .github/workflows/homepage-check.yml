@@ -76,5 +76,5 @@ jobs:
         with:
           name: homepage-visual-smoke
           path: yjgmall-web/homepage-test-output/
-          retention-days: 3
-          if-no-files-found: warn
+          retention-days: 14
+          if-no-files-found: error
