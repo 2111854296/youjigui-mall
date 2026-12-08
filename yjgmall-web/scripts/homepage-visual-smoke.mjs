@@ -92,7 +92,22 @@ try {
       overflowElements:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2&&getComputedStyle(e).position!=='absolute'&&!e.closest('.mat-viewport,.cat-side,.cat-flyout')}).slice(0,15).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,100),right:Math.round(e.getBoundingClientRect().right)}))
     }))
     await page.screenshot({path:join(output,name+'.png'),fullPage:true,animations:'disabled',timeout:60000})
-    report.push({name,width,height,...counts})
+    const categoryInteractions=[]
+    if(name==='mobile'){
+      const buttons=page.locator('.cat-item > button')
+      assert.equal(await buttons.count(),8)
+      for(let i=0;i<8;i++){
+        const button=buttons.nth(i)
+        await button.scrollIntoViewIfNeeded()
+        await button.click({trial:true,timeout:10000})
+        const bounds=await button.boundingBox()
+        assert(bounds && bounds.x>=-2 && bounds.x+bounds.width<=width+2,'mobile category '+i+' not within viewport')
+        await button.click({timeout:10000})
+        categoryInteractions.push({index:i,clicked:true})
+      }
+      assert.equal(categoryInteractions.length,8)
+    }
+    report.push({name,width,height,...counts,categoryInteractions})
     await page.close()
   }
   const mobilePage=await browser.newPage({viewport:{width:390,height:844}})
