@@ -105,8 +105,18 @@
 }
 @media (max-width: 900px) {
   .home-shell :deep(.topbar .tb-r) { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .home-shell :deep(.menu-bar .menu) { display: none; }
-  .home-shell :deep(.menu-bar .hamburger) { display: block; }
+  .home-shell :deep(.menu-bar .container) { height: auto; min-height: 52px; }
+  .home-shell :deep(.menu-bar .menu) {
+    display: flex; flex-wrap: wrap; width: 100%; gap: 4px 16px; padding-block: 8px;
+  }
+  .home-shell :deep(.menu-bar .menu a) { white-space: nowrap; }
+  /* Keep all service actions accessible without covering search, ads or categories. */
+  .home-shell :deep(.service-bar) {
+    position: static; transform: none; flex-direction: row; flex-wrap: wrap;
+    justify-content: center; padding: 12px; gap: 8px;
+  }
+  .home-shell :deep(.sv-consult) { width: auto; min-height: 44px; padding: 8px 12px; flex-direction: row; }
+  .home-shell :deep(.sv-consult span) { writing-mode: horizontal-tb; letter-spacing: normal; }
   .home-shell :deep(.portal-home .mat-row) { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 760px) {
