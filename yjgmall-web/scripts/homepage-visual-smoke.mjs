@@ -103,7 +103,15 @@ try {
         const bounds=await button.boundingBox()
         assert(bounds && bounds.x>=-2 && bounds.x+bounds.width<=width+2,'mobile category '+i+' not within viewport')
         await button.click({timeout:10000})
-        categoryInteractions.push({index:i,clicked:true})
+        const expectedLabel=(await button.locator('.cs-label').innerText()).trim()
+        assert(expectedLabel,'mobile category '+i+' missing label')
+        await page.waitForFunction(({index,label})=>{
+          const items=[...document.querySelectorAll('.cat-item')]
+          const selected=items.filter(item=>item.classList.contains('on'))
+          return selected.length===1 && selected[0]===items[index] &&
+            document.querySelector('.cat-detail .cd-title b')?.textContent?.trim()===label
+        },{index:i,label:expectedLabel},{timeout:10000})
+        categoryInteractions.push({index:i,clicked:true,selected:true,detailLabel:expectedLabel})
       }
       assert.equal(categoryInteractions.length,8)
     }
